@@ -1,15 +1,165 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=https://goldtradepicpn2608.pinet.com" />
-  <title>Choco Gold</title>
+  <title>Choco Gold - Real-Time Digital Gold Trading on Pi</title>
+  <script src="https://minepi.com"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #232d42;
+      --gold: #f5b942;
+      --gold-dark: #d4961e;
+      --pi: #8a4baf;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 520px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 16px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #000; font-size: 18px; }
+    .brand h1 { font-size: 18px; color: var(--gold); }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    select { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 10px 14px; border-radius: 10px; margin: 14px 0; border: 1px solid var(--border); font-size: 13px; }
+    .badge { background: rgba(16, 185, 129, 0.15); color: var(--green); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .val { font-size: 18px; font-weight: 700; }
+    .gold-txt { color: var(--gold); }
+    .pi-txt { color: #c084fc; }
+    .sub { font-size: 11px; color: var(--green); margin-top: 3px; }
+    .portfolio { background: linear-gradient(145deg, #171f33, #111726); border: 1px solid rgba(245, 185, 66, 0.35); margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; background: #1e2638; color: var(--muted); }
+    .tab.active.buy { background: var(--green); color: #000; }
+    .tab.active.sell { background: var(--red); color: #fff; }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .input-box { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; }
+    .input-box input { width: 100%; background: transparent; border: none; color: var(--text); font-size: 16px; padding: 12px 0; outline: none; }
+    .input-box span { color: var(--gold); font-weight: 700; font-size: 14px; }
+    .summary { display: flex; justify-content: space-between; font-size: 13px; padding: 10px 0; border-top: 1px solid var(--border); margin-bottom: 12px; }
+    .btn-action { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #000; }
+    .btn-action:active { opacity: 0.9; }
+    .tx-list { margin-top: 14px; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .tx-item:last-child { border-bottom: none; }
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; border: 1px solid var(--gold); display: none; z-index: 99; }
+  </style>
 </head>
-<body style="font-family: sans-serif; text-align: center; padding: 40px;">
-  <p>Opening Choco Gold...</p>
-  <a href="https://goldtradepicpn2608.pinet.com">Click here to open Choco Gold</a>
-  <script>window.location.replace("https://goldtradepicpn2608.pinet.com");</script>
-</body>
-</html>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">Au</div>
+      <div>
+        <h1>Choco Gold</h1>
+        <span data-i18n="subtitle">Digital Gold Trading on Pi</span>
+      </div>
+    </div>
+    <select id="langSelect" onchange="changeLang(this.value)">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="ar">العربية</option>
+      <option value="es">Español</option>
+      <option value="zh">中文</option>
+    </select>
+  </header>
+
+  <div class="user-bar">
+    <div><span data-i18n="trader">Trader</span>: <strong id="username">@drissalechoco</strong></div>
+    <span class="badge" id="netStatus">Pi Network Ready</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label" data-i18n="goldPrice">Gold Price (24K / g)</div>
+      <div class="val gold-txt" id="goldUsd">$113.52</div>
+      <div class="sub" id="goldPiVal">2,056.52 π / g</div>
+    </div>
+    <div class="card">
+      <div class="label" data-i18n="piRate">Pi Exchange Rate</div>
+      <div class="val pi-txt" id="piUsd">$0.0552</div>
+      <div class="sub" data-i18n="liveSync">Auto-Synced Live</div>
+    </div>
+  </div>
+
+  <div class="card portfolio">
+    <div class="label" data-i18n="myPortfolio">My Digital Gold Portfolio</div>
+    <div class="grid" style="margin-top: 8px; margin-bottom: 0;">
+      <div>
+        <div class="label" data-i18n="goldHoldings">Gold Holdings</div>
+        <div class="val gold-txt"><span id="userGold">2.500</span> g</div>
+      </div>
+      <div>
+        <div class="label" data-i18n="piBalance">Available Pi</div>
+        <div class="val pi-txt"><span id="userPi">5000.00</span> π</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active buy" id="tabBuy" onclick="setMode('buy')" data-i18n="buyGold">Buy Gold</button>
+      <button class="tab" id="tabSell" onclick="setMode('sell')" data-i18n="sellGold">Sell Gold</button>
+    </div>
+
+    <div class="input-group">
+      <label data-i18n="amountGrams">Amount in Grams (g)</label>
+      <div class="input-box">
+        <input type="number" id="gramInput" value="0.5" min="0.01" step="0.01" oninput="updateCalc()" />
+        <span>GRAMS</span>
+      </div>
+    </div>
+
+    <div class="summary">
+      <span data-i18n="totalPi">Total Amount in Pi:</span>
+      <strong class="pi-txt" id="totalPiCost">1,028.26 π</strong>
+    </div>
+
+    <button class="btn-action" id="actionBtn" onclick="executeTrade()" data-i18n="confirmBuy">Buy Digital Gold with Pi</button>
+  </div>
+
+  <div class="card tx-list">
+    <div class="label" data-i18n="recentTx">Recent Transactions</div>
+    <div id="txContainer">
+      <div class="tx-item">
+        <span>+ 1.500 g Gold (24K)</span>
+        <span class="pi-txt">- 3,084.78 π</span>
+      </div>
+      <div class="tx-item">
+        <span>+ 1.000 g Gold (24K)</span>
+        <span class="pi-txt">- 2,056.52 π</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let goldUsd = 113.52;
+    let piUsd = 0.0552;
+    let userGold = 2.500;
+    let userPi = 5000.00;
+    let mode = 'buy';
+    let piSdkReady = false;
+
+    const i18n = {
+      en: { subtitle: "Digital Gold Trading on Pi", trader: "Trader", goldPrice: "Gold Price (24K / g)", piRate: "Pi Exchange Rate", liveSync: "Auto-Synced Live", myPortfolio: "My Digital Gold Portfolio", goldHoldings: "Gold Holdings", piBalance: "Available Pi", buyGold: "Buy Gold", sellGold: "Sell Gold", amountGrams: "Amount in Grams (g)", totalPi: "Total Amount in Pi:", confirmBuy: "Buy Digital Gold with Pi", confirmSell: "Sell Gold for Pi", recentTx: "Recent Transactions" },
+      fr: { subtitle: "Trading d'Or Numérique sur Pi", trader: "Trader", goldPrice: "Prix de l'Or (24K / g)", piRate: "Taux de Change Pi", liveSync: "Synchronisé en Direct", myPortfolio: "Mon Portefeuille d'Or", goldHoldings: "Or Détenu", piBalance: "Solde Pi", buyGold: "Acheter de l'Or", sellGold: "Vendre de l'Or", amountGrams: "Quantité en Grammes (g)", totalPi: "Montant Total en Pi :", confirmBuy: "Acheter de l'Or avec Pi", confirmSell: "Vendre l'Or contre Pi", recentTx: "Transactions Récentes" },
+      ar: { subtitle: "تداول الذهب الرقمي عبر Pi", trader: "المتداول", goldPrice: "سعر الذهب (عيار 24 / غ)", piRate: "سعر صرف Pi", liveSync: "تحديث تلقائي مباشر", myPortfolio: "محفظتي الذهبية", goldHoldings: "رصيد الذهب", piBalance: "رصيد Pi المتاح", buyGold: "شراء ذهب", sellGold: "بيع ذهب", amountGrams: "الكمية بالغرام (g)", totalPi: "الإجمالي بعملة Pi:", confirmBuy: "شراء الذهب الرقمي بعملة Pi", confirmSell: "بيع الذهب واستلام Pi", recentTx: "أحدث العمليات" },
+      es: { subtitle: "Comercio de Oro Digital en Pi", trader: "Operador", goldPrice: "Precio del Oro (24K / g)", piRate: "Tasa de Cambio Pi", liveSync: "Sincronizado en Vivo", myPortfolio: "Mi Cartera de Oro", goldHoldings: "Oro Disponible", piBalance: "Saldo Pi", buyGold: "Comprar Oro", sellGold: "Vender Oro", amountGrams: "Cantidad en Gramos (g)", totalPi: "Total en Pi:", confirmBuy: "Comprar Oro con Pi", confirmSell: "Vender Oro por Pi", recentTx: "Transacciones Recientes" },
+      zh: { subtitle: "Pi 实时数字黄金交易平台", trader: "交易员", goldPrice: "黄金价格 (24K / 克)", piRate: "Pi 实时汇率", liveSync: "实时自动同步", myPortfolio: "我的黄金资产", goldHoldings: "持有黄金", piBalance: "可用 Pi 余额", buyGold: "买入黄金", sellGold: "卖出黄金", amountGrams: "克数 (g)", totalPi: "Pi 总计:", confirmBuy: "使用 Pi 购买数字黄金", confirmSell: "卖出黄金兑换 Pi", recentTx: "最近交易记录" }
+    };
+
+    function changeLang(lang) {
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
