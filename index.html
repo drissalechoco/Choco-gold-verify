@@ -1,166 +1,220 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Choco Gold — Or Numérique & Pi Network</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://minepi.com"></script>
   <style>
     :root {
-      --bg: #0c0b09;
-      --card: #161410;
-      --card2: #1f1c16;
-      --gold: #e5b84b;
-      --gold2: #b98c28;
-      --text: #f5f1e8;
-      --muted: #9e9689;
+      --bg: #0b0a08;
+      --surface: #15130f;
+      --surface2: #1d1a14;
+      --gold: #e6ba53;
+      --gold-dim: #b68b2d;
+      --text: #f7f3ea;
+      --muted: #9b9384;
       --green: #22c55e;
-      --border: #2c271e;
+      --border: #2b251c;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
-    .ticker { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #12100c; border-bottom: 1px solid var(--border); font-size: 12px; }
-    .ticker b { color: var(--gold); }
-    .header { padding: 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-    .header h1 { font-size: 18px; color: var(--gold); }
-    .sub-brand { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; }
-    .badge { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.4); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-    .wrap { padding: 14px; max-width: 520px; margin: auto; }
-    .tab { display: none; }
-    .tab.active { display: block; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-    .big-price { font-size: 28px; font-weight: 700; color: var(--gold); margin: 6px 0; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #14110b; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .btn-out { width: 100%; padding: 12px; border: 1px solid var(--gold); border-radius: 10px; background: transparent; color: var(--gold); font-weight: 600; cursor: pointer; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .pill { padding: 7px; text-align: center; border-radius: 8px; font-size: 12px; background: var(--card2); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
-    .pill.active { background: var(--gold); color: #111; font-weight: 700; }
-    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 18px; font-weight: 700; margin: 8px 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: 85px;
+    }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    .top-ticker {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 14px; background: #100e0b; border-bottom: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .top-ticker b { color: var(--gold); font-weight: 600; }
+    .live-status { color: var(--green); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+    .main-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .gold-icon-box {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(145deg, #2a2215, #17130c);
+      border: 1px solid rgba(230, 186, 83, 0.35);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .brand-sub { font-size: 9px; color: var(--muted); letter-spacing: 0.6px; margin-top: 2px; }
+
+    .header-controls { display: flex; align-items: center; gap: 5px; }
+    .chip-select {
+      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 20px; padding: 5px 8px; font-size: 11px; font-weight: 600; outline: none;
+    }
+
+    .header-right { text-align: right; }
+    .mini-rate { font-size: 12px; font-weight: 700; color: var(--gold); }
+    .pill-green {
+      display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 12px;
+      background: rgba(34, 197, 94, 0.14); color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35); font-size: 10px; font-weight: 600;
+    }
+
+    .container { padding: 14px; max-width: 520px; margin: auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .direct-tag { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+    .hero-title { font-size: 32px; font-weight: 600; color: var(--text); line-height: 1.15; }
+    .hero-price-row { display: flex; align-items: baseline; gap: 8px; margin: 4px 0; }
+    .hero-price { font-size: 38px; font-weight: 700; color: var(--gold); line-height: 1.1; }
+    .hero-unit { font-size: 14px; color: var(--muted); }
+    .update-time { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+    .chart-wrapper { width: 100%; height: 150px; margin: 8px 0 12px; }
+    .chart-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .range-group { display: flex; gap: 6px; }
+    .range-btn {
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .range-btn.active { background: var(--gold); color: #120f09; border-color: var(--gold); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 10px;
+    }
+    .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 5px; }
+    .stat-val { font-size: 13px; font-weight: 700; color: var(--text); }
+
+    .btn-gold {
+      width: 100%; padding: 13px; border: none; border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color: #141008; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-outline {
+      width: 100%; padding: 12px; border: 1px solid var(--gold); border-radius: 11px;
+      background: transparent; color: var(--gold); font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+
+    input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); font-size: 18px; font-weight: 700; margin: 8px 0;
+    }
     .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: var(--muted); }
     .row span:last-child { color: var(--text); font-weight: 600; }
-    .fab { position: fixed; right: 16px; bottom: 82px; width: 48px; height: 48px; border-radius: 50%; background: var(--gold); color: #111; border: none; font-size: 20px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,0.6); cursor: pointer; z-index: 45; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: flex-end; justify-content: center; z-index: 50; }
-    .modal-box { background: var(--card); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 18px; border-top: 1px solid var(--gold); }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #12100c; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0; z-index: 40; }
-    .nav button { background: none; border: none; color: var(--muted); font-size: 11px; cursor: pointer; line-height: 1.4; }
-    .nav button.active { color: var(--gold); font-weight: 700; }
-    .lang-select { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; font-size: 11px; }
+
+    .fab-ai {
+      position: fixed; right: 16px; bottom: 82px; width: 46px; height: 46px;
+      border-radius: 50%; background: var(--gold); color: #120f09; border: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.65); cursor: pointer; z-index: 45;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    .modal-sheet {
+      background: var(--surface); width: 100%; max-width: 520px;
+      border-radius: 18px 18px 0 0; padding: 18px; border-top: 1px solid var(--gold);
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #100e0b;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0; z-index: 50;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-item.active { color: var(--gold); font-weight: 600; }
   </style>
 </head>
 <body>
 
-  <!-- Live Market Ticker -->
-  <div class="ticker">
-    <span>PI <b id="piUsdTxt">$0.05644</b></span>
-    <span>OR / g <b id="goldUsdTxt">$113.25</b></span>
-    <span style="color:var(--green); font-weight:600;" id="syncStatus">● En direct</span>
+  <div class="top-ticker">
+    <span>PI <b id="piPriceTop">$0,05644</b></span>
+    <span>OR / g <b id="goldPriceTop">$113,25</b></span>
+    <span class="live-status"><span class="dot"></span> En direct</span>
   </div>
 
-  <!-- Header -->
-  <div class="header">
-    <div>
-      <h1>Choco Gold</h1>
-      <div class="sub-brand">OR NUMÉRIQUE — TRADING EN DIRECT</div>
-      <div style="font-size:11px; color:var(--gold); margin-top:2px;" id="userLabel">Trader: @drissalechoco</div>
-    </div>
-    <div style="text-align:right;">
-      <div class="badge" id="piSdkBadge">Pi Network Ready</div>
-      <div style="margin-top:5px;">
-        <select class="lang-select" id="langSel" onchange="changeLang(this.value)">
-          <option value="FR">🌐 FR</option>
-          <option value="EN">🌐 EN</option>
-          <option value="AR">🌐 AR</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <!-- 1. MARCHÉ -->
-    <div id="tab-marche" class="tab active">
-      <div class="card">
-        <div style="font-size:12px; color:var(--gold);">● DIRECT — Or numérique (24K)</div>
-        <div class="big-price"><span id="liveRatePi">2006.65</span> π <span style="font-size:13px; color:var(--muted);">par gramme</span></div>
-        <div style="font-size:12px; color:var(--green); margin-bottom:8px;" id="liveChangeTxt">↑ Synchronisé avec le marché mondial</div>
-
-        <svg style="width:100%; height:130px; margin:8px 0;" viewBox="0 0 300 100" preserveAspectRatio="none">
-          <polyline id="goldChartLine" fill="none" stroke="#e5b84b" stroke-width="2.5"
-            points="0,70 25,55 50,80 75,45 100,65 125,30 150,55 175,65 200,82 225,60 250,75 275,55 300,58" />
+  <div class="main-header">
+    <div class="brand-left">
+      <div class="gold-icon-box">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M5 17L7.5 9H16.5L19 17H5Z" fill="#e6ba53" stroke="#f7e1a0" stroke-width="1.2"/>
+          <path d="M8.5 9L10 6H14L15.5 9" stroke="#e6ba53" stroke-width="1.2"/>
         </svg>
-
-        <div class="grid4" style="margin-bottom:12px;">
-          <div class="pill" onclick="setRange(this)">1H</div>
-          <div class="pill active" onclick="setRange(this)">24H</div>
-          <div class="pill" onclick="setRange(this)">7J</div>
-          <div class="pill" onclick="setRange(this)">30J</div>
-        </div>
-
-        <div class="grid3" style="margin-bottom:12px;">
-          <div class="card" style="padding:10px; margin:0; background:var(--card2);">
-            <div style="font-size:10px; color:var(--muted);">HAUT 24H</div>
-            <div style="font-size:13px; font-weight:700; margin-top:3px;" id="high24h">2066.01 π</div>
-          </div>
-          <div class="card" style="padding:10px; margin:0; background:var(--card2);">
-            <div style="font-size:10px; color:var(--muted);">BAS 24H</div>
-            <div style="font-size:13px; font-weight:700; margin-top:3px;" id="low24h">1949.69 π</div>
-          </div>
-          <div class="card" style="padding:10px; margin:0; background:var(--card2);">
-            <div style="font-size:10px; color:var(--muted);">FRAIS</div>
-            <div style="font-size:13px; font-weight:700; color:var(--green); margin-top:3px;">1,00 %</div>
-          </div>
-        </div>
-
-        <div class="grid2">
-          <button class="btn" onclick="goTab('trader','buy')">Acheter de l'Or</button>
-          <button class="btn-out" onclick="goTab('trader','sell')">Vendre de l'Or</button>
-        </div>
       </div>
-
-      <div class="card" style="font-size:12px; color:var(--muted); line-height:1.6;">
-        <h3 style="color:var(--gold); font-size:15px; margin-bottom:8px;">Nos engagements</h3>
-        <p><b style="color:var(--text);">✦ Exécution instantanée 24h/24, 7j/7 :</b> Vos ordres d'achat et de vente sont exécutés immédiatement au cours affiché.</p>
-        <p style="margin-top:6px;"><b style="color:var(--text);">✦ Liquidité immédiate :</b> Revendez votre or quand vous voulez, crédité aussitôt en Pi.</p>
-        <p style="margin-top:6px;"><b style="color:var(--text);">✦ Frais clairs : 1 % :</b> Un seul frais de 1 % par transaction. Aucun frais caché.</p>
-      </div>
-
-      <div class="card" style="font-size:12px; color:var(--muted); line-height:1.6;">
-        <h3 style="color:var(--gold); font-size:15px; margin-bottom:8px;">Notre Vision Future</h3>
-        <p><b style="color:var(--gold);">1/3</b> Intégration complète à l'écosystème Pi Mainnet</p>
-        <p style="margin-top:4px;"><b style="color:var(--gold);">2/3</b> Outils de trading intelligents et automatisés</p>
-        <p style="margin-top:4px;"><b style="color:var(--gold);">3/3</b> Analyses de marché avancées par IA</p>
+      <div>
+        <div class="brand-title serif">Choco Gold</div>
+        <div class="brand-sub">OR NUMÉRIQUE — TRADING EN DIRECT</div>
+        <div style="font-size:10px; color:var(--gold); margin-top:2px;" id="pioneerTag">@drissalechoco • Pi Ready</div>
       </div>
     </div>
 
-    <!-- 2. TRADER -->
-    <div id="tab-trader" class="tab">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <span style="font-weight:700; font-size:16px;">Trader</span>
-          <span class="badge">● Marché ouvert</span>
-        </div>
+    <div class="header-controls">
+      <select class="chip-select" onchange="setLang(this.value)">
+        <option value="FR">🌐 FR</option>
+        <option value="EN">🌐 EN</option>
+        <option value="AR">🌐 AR</option>
+      </select>
+      <select class="chip-select" id="fiatSel" onchange="updateDisplay()">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+      </select>
+    </div>
 
-        <div class="grid2" style="margin-bottom:12px;">
-          <button id="mBuy" class="btn" onclick="setMode('buy')">Acheter de l'Or</button>
-          <button id="mSell" class="btn-out" onclick="setMode('sell')">Vendre de l'Or</button>
-        </div>
+    <div class="header-right">
+      <div class="mini-rate" id="miniRate">2 006,65 π/g</div>
+      <div class="pill-green" id="sdkStatusPill">Mainnet</div>
+    </div>
+  </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted);">
-          <span>MONTANT</span>
-          <div>
-            <span class="pill active" id="uPi" onclick="setUnit('pi')">π</span>
-            <span class="pill" id="uG" onclick="setUnit('g')">g</span>
-          </div>
-        </div>
+  <div class="container">
 
-        <input type="number" id="amt" value="50" min="0" step="any" oninput="calc()" />
+    <!-- 1. MARCHÉ -->
+    <div id="tab-marche" class="tab-pane active">
+      <div class="direct-tag">● DIRECT — OR 24K</div>
+      <div class="hero-title serif">Or numérique</div>
+      <div class="hero-price-row">
+        <div class="hero-price serif" id="heroRate">2 006,65 π</div>
+        <div class="hero-unit">par gramme</div>
+      </div>
+      <div class="update-time" id="updateStamp">Synchronisation avec le marché mondial...</div>
 
-        <div class="grid4" style="margin-bottom:12px;">
-          <div class="pill" onclick="setQuick(10)">10 π</div>
-          <div class="pill" onclick="setQuick(50)">50 π</div>
-          <div class="pill" onclick="setQuick(100)">100 π</div>
-          <div class="pill" onclick="setQuick(500)">500 π</div>
-        </div>
+      <div class="chart-wrapper">
+        <svg width="100%" height="100%" viewBox="0 0 340 140" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e6ba53" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#e6ba53" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <polygon fill="url(#goldArea)"
+            points="0,140 0,88 12,108 24,62 36,80 48,48 60,72 72,30 84,55 96,24 108,58 120,28 132,76 144,68 156,95 168,85 180,118 192,98 204,125 216,102 228,82 240,106 252,78 264,112 276,84 288,108 300,76 312,96 324,72 334,74 334,140" />
+          <polyline fill="none" stroke="#e6ba53" stroke-width="2"
+            points="0,88 12,108 24,62 36,80 48,48 60,72 72,30 84,55 96,24 108,58 120,28 132,76 144,68 156,95 168,85 180,118 192,98 204,125 216,102 228,82 240,106 252,78 264,112 276,84 288,108 300,76 312,96 324,72 334,74" />
+          <circle cx="334" cy="74" r="4" fill="#e6ba53" />
+        </svg>
+      </div>
 
-
+      <div class="chart-controls">
+        <div class="range-group">
