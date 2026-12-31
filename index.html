@@ -4,33 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Choco Gold</title>
-  <script src="https://minepi.com"></script>
   <style>
     body{margin:0;background:#0b0a08;color:#e6ba53;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}
   </style>
 </head>
 <body>
+  <p>Chargement de Choco Gold...</p>
   <script>
-    const appUrl = "https://pinet.com";
-    if (window.Pi) {
-      Pi.init({ version: "2.0" });
-    }
-    if (window.location.search.includes("test=1") && window.Pi) {
-      Pi.authenticate(['username', 'payments'], function(){}).then(function() {
-        Pi.createPayment({
-          amount: 0.1,
-          memo: "Test Choco Gold",
-          metadata: { app: "choco-gold" }
-        }, {
-          onReadyForServerApproval: function(){},
-          onReadyForServerCompletion: function(){ window.location.replace(appUrl); },
-          onCancel: function(){ window.location.replace(appUrl); },
-          onError: function(){ window.location.replace(appUrl); }
-        });
-      });
-    } else {
-      window.location.replace(appUrl);
-    }
+    var sub = "goldtradepicpn2608";
+    var dom = ".pinet.com";
+    window.location.replace("https://" + sub + dom);
   </script>
 </body>
 </html>
