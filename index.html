@@ -18,29 +18,36 @@
 <body>
   <h1>Choco Gold</h1>
   <p>Plateforme de trading d'or numérique sur Pi Network (1 g = 2 005,36 π)</p>
-  <a class="btn gold" href="https://pinet.com">Ouvrir Choco Gold (App complète)</a>
+  <a class="btn gold" href="https://goldtradepicpn2608.pinet.com">Ouvrir Choco Gold (App complète)</a>
   <button class="btn outline" onclick="testPay()">Tester le paiement Pi (Developer Portal)</button>
   <div id="st"></div>
 
   <script>
     const st = document.getElementById('st');
-    try {
+    if (window.Pi) {
       Pi.init({ version: "2.0" });
-      Pi.authenticate(['username', 'payments'], function(){});
-    } catch(e) {}
+    }
 
     function testPay() {
-      if (!window.Pi) { st.textContent = "Ouvrez ce lien dans Pi Browser."; return; }
-      st.textContent = "Initialisation du paiement...";
-      Pi.createPayment({
-        amount: 0.1,
-        memo: "Test Choco Gold",
-        metadata: { app: "choco-gold" }
-      }, {
-        onReadyForServerApproval: function(id) { st.textContent = "Prêt (ID: " + id + ")"; },
-        onReadyForServerCompletion: function(id, txid) { st.textContent = "Paiement réussi !"; },
-        onCancel: function() { st.textContent = "Paiement annulé."; },
-        onError: function(err) { st.textContent = "Erreur: " + err.message; }
+      if (!window.Pi) {
+        st.textContent = "Erreur SDK: rechargez la page dans Pi Browser.";
+        return;
+      }
+      st.textContent = "Connexion à Pi...";
+      Pi.authenticate(['username', 'payments'], function(){}).then(function() {
+        st.textContent = "Ouverture du paiement...";
+        Pi.createPayment({
+          amount: 0.1,
+          memo: "Test Choco Gold",
+          metadata: { app: "choco-gold" }
+        }, {
+          onReadyForServerApproval: function(id) { st.textContent = "Prêt (ID: " + id + ")"; },
+          onReadyForServerCompletion: function(id, txid) { st.textContent = "Paiement réussi !"; },
+          onCancel: function() { st.textContent = "Paiement annulé."; },
+          onError: function(err) { st.textContent = "Erreur: " + err.message; }
+        });
+      }).catch(function(err) {
+        st.textContent = "Auth erreur: " + err.message;
       });
     }
   </script>
