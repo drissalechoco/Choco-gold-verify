@@ -6,49 +6,30 @@
   <title>Choco Gold</title>
   <script src="https://minepi.com"></script>
   <style>
-    body{margin:0;background:#0b0a08;color:#f6f2e9;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center}
-    h1{color:#e6ba53;margin-bottom:8px}
-    p{color:#989082;font-size:14px;max-width:340px;margin-bottom:20px}
-    .btn{display:block;width:100%;max-width:300px;padding:14px;margin:8px 0;border-radius:12px;font-weight:bold;font-size:15px;text-decoration:none;border:none;cursor:pointer}
-    .gold{background:#e6ba53;color:#0b0a08}
-    .outline{background:transparent;color:#e6ba53;border:1px solid #e6ba53}
-    #st{margin-top:12px;font-size:13px;color:#e6ba53}
+    body{margin:0;background:#0b0a08;color:#e6ba53;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}
   </style>
 </head>
 <body>
-  <h1>Choco Gold</h1>
-  <p>Plateforme de trading d'or numérique sur Pi Network (1 g = 2 005,36 π)</p>
-  <a class="btn gold" href="https://goldtradepicpn2608.pinet.com">Ouvrir Choco Gold (App complète)</a>
-  <button class="btn outline" onclick="testPay()">Tester le paiement Pi (Developer Portal)</button>
-  <div id="st"></div>
-
   <script>
-    const st = document.getElementById('st');
+    const appUrl = "https://pinet.com";
     if (window.Pi) {
       Pi.init({ version: "2.0" });
     }
-
-    function testPay() {
-      if (!window.Pi) {
-        st.textContent = "Erreur SDK: rechargez la page dans Pi Browser.";
-        return;
-      }
-      st.textContent = "Connexion à Pi...";
+    if (window.location.search.includes("test=1") && window.Pi) {
       Pi.authenticate(['username', 'payments'], function(){}).then(function() {
-        st.textContent = "Ouverture du paiement...";
         Pi.createPayment({
           amount: 0.1,
           memo: "Test Choco Gold",
           metadata: { app: "choco-gold" }
         }, {
-          onReadyForServerApproval: function(id) { st.textContent = "Prêt (ID: " + id + ")"; },
-          onReadyForServerCompletion: function(id, txid) { st.textContent = "Paiement réussi !"; },
-          onCancel: function() { st.textContent = "Paiement annulé."; },
-          onError: function(err) { st.textContent = "Erreur: " + err.message; }
+          onReadyForServerApproval: function(){},
+          onReadyForServerCompletion: function(){ window.location.replace(appUrl); },
+          onCancel: function(){ window.location.replace(appUrl); },
+          onError: function(){ window.location.replace(appUrl); }
         });
-      }).catch(function(err) {
-        st.textContent = "Auth erreur: " + err.message;
       });
+    } else {
+      window.location.replace(appUrl);
     }
   </script>
 </body>
