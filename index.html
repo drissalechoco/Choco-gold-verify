@@ -11,7 +11,7 @@
   <style>
     :root { --bg:#0b0a08; --card:#14120e; --gold:#e6ba53; --gold2:#b98c2b; --text:#f6f2e9; --muted:#989082; --green:#22c55e; --border:#282218; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; padding-bottom:82px; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; padding-bottom:84px; }
     .serif { font-family:'Cormorant Garamond',Georgia,serif; }
     .top-bar { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; background:#0f0d0a; border-bottom:1px solid var(--border); font-size:12px; color:var(--muted); }
     .top-bar b { color:var(--gold); }
@@ -28,7 +28,8 @@
     .rate-mini { font-size:12px; font-weight:700; color:var(--gold); }
     .badge { display:inline-block; margin-top:3px; padding:2px 8px; border-radius:12px; background:rgba(34,197,94,0.14); color:var(--green); border:1px solid rgba(34,197,94,0.3); font-size:10px; font-weight:600; }
     .main { padding:16px 14px; max-width:520px; margin:auto; }
-    .pane { display:none; } .pane.active { display:block; }
+    .pane { display:none; }
+    .pane.active { display:block; }
     .direct { color:var(--gold); font-size:11px; font-weight:700; letter-spacing:1.2px; margin-bottom:4px; }
     .title { font-size:32px; font-weight:500; line-height:1.15; }
     .price-row { display:flex; align-items:baseline; gap:8px; margin:4px 0; }
@@ -46,8 +47,8 @@
     .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; margin-bottom:12px; }
     input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); background:#1b1812; color:var(--text); font-size:16px; font-weight:700; margin:8px 0 12px; }
     .btn-gold { width:100%; padding:13px; border:none; border-radius:11px; background:linear-gradient(135deg,var(--gold),var(--gold2)); color:#141008; font-weight:700; font-size:14px; cursor:pointer; }
-    .chat-fab { position:fixed; right:16px; bottom:76px; width:46px; height:46px; border-radius:50%; background:var(--gold); color:#120f09; border:none; box-shadow:0 4px 16px rgba(0,0,0,0.75); font-size:19px; cursor:pointer; }
-    .nav { position:fixed; bottom:0; left:0; right:0; background:#0f0d0a; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); padding:8px 0 10px; }
+    .chat-fab { position:fixed; right:16px; bottom:76px; width:46px; height:46px; border-radius:50%; background:var(--gold); color:#120f09; border:none; box-shadow:0 4px 16px rgba(0,0,0,0.75); font-size:19px; cursor:pointer; z-index:40; }
+    .nav { position:fixed; bottom:0; left:0; right:0; background:#0f0d0a; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); padding:8px 0 10px; z-index:50; }
     .nav-btn { background:none; border:none; color:var(--muted); font-size:11px; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; }
     .nav-btn.active { color:var(--gold); font-weight:600; }
   </style>
@@ -83,7 +84,6 @@
   </div>
 
   <div class="main">
-    <!-- 1. MARCHÉ -->
     <div id="pane-marche" class="pane active">
       <div class="direct">● DIRECT</div>
       <div class="title serif">Or numérique</div>
@@ -103,7 +103,7 @@
           </defs>
           <path id="chartArea" fill="url(#gFill)" d=""/>
           <path id="chartLine" fill="none" stroke="#e6ba53" stroke-width="2.2" d=""/>
-          <circle id="chartDot" cx="352" cy="55" r="4" fill="#e6ba53"/>
+          <circle id="chartDot" cx="356" cy="55" r="4" fill="#e6ba53"/>
         </svg>
       </div>
 
@@ -124,33 +124,30 @@
       </div>
     </div>
 
-    <!-- 2. TRADER (Test Pi Payment) -->
     <div id="pane-trader" class="pane">
       <div class="panel">
         <h3 class="serif" style="color:var(--gold);font-size:22px;margin-bottom:6px">Acheter de l'Or Numérique</h3>
         <p style="font-size:12px;color:var(--muted)">1 gramme = 2 006,65 π • Paiement sécurisé Pi Network</p>
         <label style="display:block;margin-top:12px;font-size:12px;color:var(--muted)">Quantité (grammes)</label>
-        <input type="number" id="gramInput" value="0.01" step="0.01" min="0.001" oninput="calcTotal()">
+        <input type="number" id="gramInput" value="0.001" step="0.001" min="0.001" oninput="calcTotal()">
         <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-size:14px">
           <span style="color:var(--muted)">Total à payer :</span>
-          <b style="color:var(--gold)" id="piTotal">20,07 π</b>
+          <b style="color:var(--gold)" id="piTotal">2,01 π</b>
         </div>
-        <button class="btn-gold" onclick="payWithPi()">Acheter avec Pi (Testnet / Mainnet)</button>
+        <button class="btn-gold" onclick="payWithPi()">Acheter avec Pi</button>
         <div id="payStatus" style="margin-top:10px;font-size:12px;color:var(--gold)"></div>
       </div>
     </div>
 
-    <!-- 3. PORTEFEUILLE -->
     <div id="pane-wallet" class="pane">
       <div class="panel">
         <div class="stat-k">UTILISATEUR CONNECTÉ</div>
         <div class="stat-v" id="userLabel" style="color:var(--gold);margin-bottom:12px">@drissalechoco</div>
         <div class="stat-k">SOLDE OR NUMÉRIQUE</div>
-        <div class="big-gold serif" id="goldBal">0,00 g</div>
+        <div class="big-gold serif" id="goldBal">0,000 g</div>
       </div>
     </div>
 
-    <!-- 4. HISTORIQUE -->
     <div id="pane-history" class="pane">
       <div class="panel" id="historyList">
         <p style="font-size:13px;color:var(--muted)">Aucune transaction récente.</p>
